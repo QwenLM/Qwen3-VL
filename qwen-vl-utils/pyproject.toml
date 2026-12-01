@@ -29,7 +29,7 @@ classifiers = [
 
 [project.urls]
 Homepage = "https://github.com/QwenLM/Qwen3-VL/tree/main/qwen-vl-utils"
-Repository = "https://github.com/QwenLM/Qwen3-VL.git"
+Repository = "https://github.com/QwenLM/Qwen3-VL"
 Issues = "https://github.com/QwenLM/Qwen3-VL/issues"
 
 [project.optional-dependencies]
