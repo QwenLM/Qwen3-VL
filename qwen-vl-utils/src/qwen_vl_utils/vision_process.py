@@ -263,16 +263,20 @@ def calculate_video_frame_range(
         return 0, total_frames - 1, total_frames
 
     max_duration = total_frames / video_fps
-    # Process start frame
+    # Check bounds in seconds because multiplying by FPS can round across a frame boundary.
     if video_start is not None:
         video_start_clamped = max(0.0, min(video_start, max_duration))
-        start_frame = math.ceil(video_start_clamped * video_fps)
+        start_frame = math.floor(video_start_clamped * video_fps)
+        if start_frame / video_fps < video_start_clamped:
+            start_frame += 1
     else:
         start_frame = 0
     # Process end frame
     if video_end is not None:
         video_end_clamped = max(0.0, min(video_end, max_duration))
-        end_frame = math.floor(video_end_clamped * video_fps)
+        end_frame = math.ceil(video_end_clamped * video_fps)
+        if end_frame / video_fps > video_end_clamped:
+            end_frame -= 1
         end_frame = min(end_frame, total_frames - 1)
     else:
         end_frame = total_frames - 1
