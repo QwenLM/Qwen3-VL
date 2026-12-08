@@ -453,6 +453,13 @@ def fetch_video(ele: Dict[str, Any], image_patch_size: int = 14, return_video_sa
     if max_pixels_supposed > max_pixels:
         logger.warning(f"The given max_pixels[{max_pixels_supposed}] exceeds limit[{max_pixels}].")
     max_pixels = min(max_pixels_supposed, max_pixels)
+    if "min_pixels" not in ele and min_pixels > max_pixels:
+        # The caller asked for smaller frames than the default per-frame lower bound
+        # (VIDEO_MIN_TOKEN_NUM tokens). Honor the explicit max_pixels instead of letting
+        # smart_resize fail its min_pixels <= max_pixels check. Fall back to the image
+        # lower bound rather than max_pixels itself, so smart_resize never rounds a
+        # frame up past max_pixels to satisfy the lower bound.
+        min_pixels = min(IMAGE_MIN_TOKEN_NUM * image_factor * image_factor, max_pixels)
     if "resized_height" in ele and "resized_width" in ele:
         resized_height, resized_width = smart_resize(
             ele["resized_height"],
