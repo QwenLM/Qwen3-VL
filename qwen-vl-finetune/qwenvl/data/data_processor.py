@@ -41,6 +41,20 @@ def _make_abs_paths(base: Path, files: str) -> str:
     return f"{(base / files).resolve()}"
 
 
+def sample_annotations(annotations, sampling_rate, seed=42):
+    """Deterministically draw a ``sampling_rate`` fraction of ``annotations``.
+
+    Every distributed rank builds its own copy of the dataset, and
+    ``DistributedSampler`` assumes all ranks see the same list in the same
+    order. Drawing the subset from the global ``random`` state gives each rank
+    (and each restart) a different subset, so ranks train on overlapping or
+    unrelated samples. A private, seeded generator keeps the subset identical
+    everywhere without touching the global random state.
+    """
+    num_samples = int(len(annotations) * sampling_rate)
+    return random.Random(seed).sample(annotations, num_samples)
+
+
 def update_processor_pixels(processor, data_args):
     logger = logging.getLogger(__name__)
 
@@ -276,8 +290,10 @@ class LazySupervisedDataset(Dataset):
                 annotations = json.load(open(data["annotation_path"], "r"))
             sampling_rate = data.get("sampling_rate", 1.0)
             if sampling_rate < 1.0:
-                annotations = random.sample(
-                    annotations, int(len(annotations) * sampling_rate)
+                annotations = sample_annotations(
+                    annotations,
+                    sampling_rate,
+                    seed=getattr(data_args, "data_sampling_seed", 42),
                 )
                 rank0_print(f"sampling {len(annotations)} examples from dataset {data}")
             else:
