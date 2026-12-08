@@ -23,6 +23,13 @@ class DataArguments:
     video_max_pixels: int = field(default=1024 * 28 * 28)
     video_min_pixels: int = field(default=256 * 28 * 28)
     video_fps: float = 2
+    data_sampling_seed: int = field(
+        default=42,
+        metadata={
+            "help": "Seed for drawing the subset of a dataset given as `name%rate`. "
+            "It must be the same on every rank so all ranks train on the same subset."
+        },
+    )
 
 
 @dataclass
