@@ -166,7 +166,13 @@ def smart_nframes(
     """
     assert not ("fps" in ele and "nframes" in ele), "Only accept either `fps` or `nframes`"
     if "nframes" in ele:
-        nframes = round_by_factor(ele["nframes"], FRAME_FACTOR)
+        requested_nframes = ele["nframes"]
+        nframes = round_by_factor(requested_nframes, FRAME_FACTOR)
+        if nframes > total_frames and requested_nframes <= total_frames:
+            # Rounding to a multiple of FRAME_FACTOR can push a valid request past the
+            # end of the clip (e.g. nframes=7 on a 7-frame clip rounds to 8). The caller
+            # asked for no more frames than exist, so use the largest valid count instead.
+            nframes = floor_by_factor(total_frames, FRAME_FACTOR)
     else:
         fps = ele.get("fps", FPS)
         min_frames = ceil_by_factor(ele.get("min_frames", FPS_MIN_FRAMES), FRAME_FACTOR)
