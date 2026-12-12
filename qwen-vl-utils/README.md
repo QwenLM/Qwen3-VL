@@ -10,6 +10,25 @@ pip install qwen-vl-utils
 
 ## Usage
 
+### Video frame-list dimensions
+
+Frame-list inputs must contain at least one frame. Frames must have the same
+dimensions after individual image preprocessing, before they are stacked into
+a video tensor. For frames with different resolutions, set **both**
+`resized_height` and `resized_width` on the video content item to request a common
+size. The requested size is subject to the usual `smart_resize` constraints.
+Video-level resizing happens after stacking and cannot by itself resolve mixed
+frame dimensions. For example:
+
+```python
+video_content = {
+    "type": "video",
+    "video": ["file:///path/to/frame1.jpg", "file:///path/to/frame2.jpg"],
+    "resized_height": 280,
+    "resized_width": 420,
+}
+```
+
 ### Qwen2VL
 
 ```python
