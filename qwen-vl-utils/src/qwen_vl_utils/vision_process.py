@@ -415,6 +415,8 @@ def fetch_video(ele: Dict[str, Any], image_patch_size: int = 14, return_video_sa
     else:
         # The input is a list of frames
         assert isinstance(ele["video"], (list, tuple))
+        if not ele["video"]:
+            raise ValueError("Video frame list must not be empty.")
         process_info = ele.copy()
         process_info.pop("type", None)
         process_info.pop("video", None)
@@ -426,6 +428,16 @@ def fetch_video(ele: Dict[str, Any], image_patch_size: int = 14, return_video_sa
                 for video_element in ele["video"]
             ]
             image_list = [future.result() for future in futures]
+
+        expected_size = image_list[0].size
+        for index, image in enumerate(image_list[1:], start=1):
+            if image.size != expected_size:
+                raise ValueError(
+                    f"Video frames must have the same processed size (width, height); "
+                    f"frame 0 has size {expected_size}, but frame {index} has size {image.size}. "
+                    "Set both resized_height and resized_width on the video input "
+                    "to resize all frames consistently."
+                )
 
         nframes = ceil_by_factor(len(image_list), FRAME_FACTOR)
         if len(image_list) < nframes:
