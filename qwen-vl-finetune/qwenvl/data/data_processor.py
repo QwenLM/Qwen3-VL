@@ -442,10 +442,7 @@ class LazySupervisedDataset(Dataset):
     def _get_packed_item(self, sources) -> Dict[str, torch.Tensor]:
 
         if isinstance(sources, dict):
-            if isinstance(source, dict):
-                sources = [sources]
-            assert len(sources) == 1, "Don't know why it is wrapped to a list"  # FIXME
-            return self._get_item(sources)
+            return self._get_item([sources])
 
         if isinstance(sources, list):
             data_list = []
