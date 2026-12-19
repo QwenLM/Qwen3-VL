@@ -90,11 +90,15 @@ def to_rgb(pil_image: Image.Image) -> Image.Image:
           return pil_image.convert("RGB")
 
 
-def fetch_image(ele: Dict[str, Union[str, Image.Image]], image_patch_size: int = 14) -> Image.Image:
+def fetch_image(ele: Dict[str, Any], image_patch_size: int = 14) -> Image.Image:
     if "image" in ele:
         image = ele["image"]
     else:
         image = ele["image_url"]
+        if isinstance(image, dict):
+            image = image.get("url")
+            if not isinstance(image, str) or not image:
+                raise ValueError("image_url must contain a non-empty string 'url'")
 
     image_obj = None
     patch_factor = int(image_patch_size * SPATIAL_MERGE_SIZE)
