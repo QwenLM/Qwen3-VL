@@ -4,6 +4,7 @@ import string
 import pandas as pd
 from typing import Dict, Any, List
 from datasets import load_dataset
+from qwen_vl_utils.vision_process import smart_nframes
 
 def load_videomme_dataset(data_dir, duration='short'):
     """
@@ -43,12 +44,13 @@ def extract_video_frames_with_timestamps(video_path, fps=2, min_frames=4, max_fr
     
     video_reader = VideoReader(video_path, num_threads=1)
     video_len = len(video_reader)
-    duration = video_len / video_reader.get_avg_fps()
-    
-    # Calculate number of frames to extract
-    nframes = round(duration) * fps
-    nframes = min(max(nframes, min_frames), max_frames, video_len // 2 * 2)
-    
+    # Match the frame count used by process_vision_info for the video input.
+    nframes = smart_nframes(
+        {"fps": fps, "min_frames": min_frames, "max_frames": max_frames},
+        total_frames=video_len,
+        video_fps=video_reader.get_avg_fps(),
+    )
+
     # Extract frame indices
     indices = torch.linspace(0, video_len - 1, nframes).round().long().clamp(0, video_len - 1).tolist()
     
