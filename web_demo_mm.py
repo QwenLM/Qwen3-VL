@@ -94,12 +94,18 @@ def _load_model_processor(args):
 
         # Check if flash-attn2 flag is enabled and load model accordingly
         if args.flash_attn2:
-            model = AutoModelForImageTextToText.from_pretrained(args.checkpoint_path,
-                                                                    torch_dtype='auto',
-                                                                    attn_implementation='flash_attention_2',
-                                                                    device_map=device_map)
+            model = AutoModelForImageTextToText.from_pretrained(
+                args.checkpoint_path,
+                dtype='auto',
+                attn_implementation='flash_attention_2',
+                device_map=device_map,
+            )
         else:
-            model = AutoModelForImageTextToText.from_pretrained(args.checkpoint_path, device_map=device_map)
+            model = AutoModelForImageTextToText.from_pretrained(
+                args.checkpoint_path,
+                dtype='auto',
+                device_map=device_map,
+            )
 
         processor = AutoProcessor.from_pretrained(args.checkpoint_path)
         return model, processor, 'hf'
