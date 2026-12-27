@@ -295,6 +295,9 @@ def extract_answer_from_item(model, item, wait=5):
         if 'Failed to obtain answer via API' in ans:
             print('API failed to answer.')
         else:
+            if ans.strip() == 'Z':
+                log = f'{model.model} found no matching option: {ans}'
+                return dict(opt='Z', log=log, extract_model=model.model, extract_flag=False)
             ret = can_infer(ans, choices)
             if ret and ret != 'Z':
                 log = f'{model.model} extract Succeed. {model.model}:{ans}\n'
@@ -302,13 +305,11 @@ def extract_answer_from_item(model, item, wait=5):
             else:
                 print(f'Output includes 0 / > 1 letter among candidates {set(choices)} and Z: {ans}')
         retry -= 1
-        T = random.random() * wait * 2
-        time.sleep(T)
-        
-        if retry == 0:
-            options = list(choices) + ['Z'] if 'Z' not in choices else list(choices)
-            log = f'{model.model} extract failed. randomly generate one. {model.model} response:{ans}\n'
-            return dict(opt=random.choice(options), log=log, extract_model=model.model, extract_flag=False)
+        if retry:
+            time.sleep(random.random() * wait * 2)
+
+    log = f'{model.model} extraction failed after all retries. Last response: {ans}'
+    return dict(opt='Z', log=log, extract_model=model.model, extract_flag=False)
 
 def eval_single_sample(args):
     """Evaluate a single sample."""
